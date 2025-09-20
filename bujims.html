@@ -1,0 +1,2844 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+
+
+
+<head>
+
+<meta charset="utf-8" />
+
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+
+<title>校园药用植物查询系统 — 优化版</title>
+
+
+
+<!-- UI 依赖（Bootstrap 用于快速排版） -->
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+
+
+<style>
+
+  :root{
+    --primary:#1a365d;
+    --accent:#2c7a7b;
+    --muted:#4a5568;
+    --bg:#f7fafc;
+    --card:#ffffff;
+    --rounded:12px;
+  }
+
+  *{box-sizing:border-box}
+
+  html,body,#app{height:100%}
+
+  body{
+
+    margin:0;
+
+    font-family:"Microsoft YaHei",Segoe UI,Roboto,"Helvetica Neue",Arial;
+
+    background:linear-gradient(180deg,#f8fbff 0%,var(--bg) 100%);
+
+    color:#222;
+
+    -webkit-font-smoothing:antialiased;
+
+  }
+
+
+
+  /* 顶部 */
+  header.app-header{
+    background:linear-gradient(135deg,var(--primary),#2c5282);
+    color:#fff;
+    padding:.8rem 1.2rem;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    box-shadow:0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+    border-radius: 20px 20px 0 0;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .brand{display:flex;align-items:center;gap:.75rem}
+
+  .brand i{font-size:1.6rem}
+
+  .school-logo {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .school-logo i {
+    font-size: 1.8rem;
+    color: #fff;
+  }
+
+  .brand h1{font-size:1.15rem;margin:0;font-weight:600;letter-spacing:.2px}
+
+  .brand-subtitle {
+    font-size: 0.85rem;
+    margin: 0.2rem 0 0;
+    opacity: 0.9;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+  }
+
+  .header-meta{font-size:.9rem;opacity:.95}
+
+  /* 头部装饰元素 */
+  .header-decoration {
+    display: flex;
+    gap: 1rem;
+    margin-left: auto;
+    margin-right: 1rem;
+  }
+
+  .decoration-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 0.5rem 0.8rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+  }
+
+  .decoration-item:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+  }
+
+  .decoration-item i {
+    font-size: 1.2rem;
+    margin-bottom: 0.3rem;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .decoration-item span {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+
+
+  /* 主体布局 */
+  .main {
+    display:flex;
+    height:calc(90vh - 64px);
+    gap:0;
+    overflow:hidden;
+    margin: 2vh auto;
+    max-width: 95vw;
+    border-radius: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  /* 页脚样式 */
+  .app-footer {
+    background: linear-gradient(135deg, #1a365d, #2c5282);
+    color: #fff;
+    padding: 2rem 0 1rem;
+    margin-top: 2rem;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .footer-content {
+    max-width: 95vw;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 0 1.5rem;
+  }
+
+  .footer-section {
+    flex: 1;
+  }
+
+  .footer-section h4 {
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    color: #fff;
+    font-weight: 600;
+    position: relative;
+    padding-bottom: 0.5rem;
+  }
+
+  .footer-section h4::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 40px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  .footer-section p {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-bottom: 0.5rem;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .footer-section p i {
+    margin-right: 0.5rem;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .footer-section ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .footer-section ul li {
+    margin-bottom: 0.5rem;
+  }
+
+  .footer-link {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.3s ease;
+  }
+
+  .footer-link:hover {
+    color: #fff;
+  }
+
+  .footer-bottom {
+    max-width: 95vw;
+    margin: 1.5rem auto 0;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: center;
+  }
+
+  .footer-bottom p {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0;
+  }
+
+  .map-area{
+    flex:1;
+    position:relative;
+    min-width:220px;
+    height:100%;
+    transition:all .35s ease;
+    border-right:1px solid rgba(0,0,0,0.08);
+    border-radius: 20px 0 0 20px;
+    overflow: hidden;
+  }
+
+  #map{
+    width:100%;
+    height:100%;
+    display:block;
+    border-radius:0;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+
+
+  /* 侧边栏 */
+  aside.sidebar{
+    width:340px;
+    background:var(--card);
+    display:flex;
+    flex-direction:column;
+    border-left:1px solid rgba(0,0,0,0.08);
+    box-shadow:-1px 0 3px rgba(0, 0, 0, 0.1), -1px 0 2px rgba(0, 0, 0, 0.06);
+    transition:transform .28s ease, width .28s ease;
+    border-radius: 0 20px 20px 0;
+    overflow: hidden;
+  }
+
+  .sidebar.collapsed{transform:translateX(100%)}
+
+  .sidebar .panel-head{
+
+    padding:1.1rem 1.15rem;
+
+    border-bottom:1px solid rgba(0,0,0,0.04);
+
+  }
+
+  .sidebar h2{margin:0;font-size:1.05rem;color:var(--primary);font-weight:600}
+
+  .search-wrap{padding:1rem 1.15rem;border-bottom:1px solid rgba(0,0,0,0.03)}
+
+  .search-input{
+    width:100%;
+    display:flex;
+    gap:.5rem;
+    align-items:center;
+    background:#f8fafc;
+    padding:.45rem .6rem;
+    border-radius:999px;
+    border:1px solid rgba(26, 54, 93, 0.15);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  .search-input input{
+
+    border:none;background:transparent;outline:none;font-size:.95rem;width:100%;
+
+  }
+
+
+
+  .list-area{flex:1;overflow:auto;padding:1rem}
+
+  /* 移动端卡片滑动容器 */
+  .herb-card-slider {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.5rem 0;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; /* 隐藏滚动条 */
+    -ms-overflow-style: none; /* 隐藏滚动条 */
+  }
+  
+  .herb-card-slider::-webkit-scrollbar {
+    display: none; /* 隐藏滚动条 */
+  }
+  
+  .herb-card-group {
+    display: flex;
+    gap: 0.8rem;
+    padding: 0 0.5rem;
+  }
+  
+  /* 移动端卡片样式调整 */
+  @media (max-width: 768px) {
+    .herb-card-group {
+      flex: 0 0 auto;
+      width: calc(100vw - 2rem); /* 3个卡片的宽度 */
+      scroll-snap-align: start;
+    }
+    
+    .herb-card {
+      flex: 1;
+      min-width: calc((100vw - 2rem - 1.6rem) / 3); /* 3个卡片平分宽度 */
+      margin-bottom: 0; /* 在组内移除底部边距 */
+    }
+  }
+
+  .herb-card{
+    display:flex;gap:.9rem;align-items:flex-start;padding:.9rem;border-radius:16px;
+    background:linear-gradient(180deg,#fff,#f8fafc);
+    border:1px solid rgba(0,0,0,0.08);
+    margin-bottom:.8rem;
+    transition:transform .18s ease, box-shadow .18s ease;
+    cursor:pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  .herb-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(26, 54, 93, 0.08)}
+
+  .herb-icon{
+    min-width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg, #e6f6ff, #e0f2fe);color:var(--primary);
+    display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+  }
+
+  /* 药用植物序号样式 */
+  .herb-number {
+    position: absolute;
+    top: -8px;
+    left: -8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #319795);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15), 0 1px 2px rgba(0, 0, 0, 0.1);
+    border: 2px solid white;
+    z-index: 10;
+  }
+
+  .herb-meta h4{margin:0;font-size:1rem}
+
+  .herb-meta p{margin:6px 0 0;font-size:.88rem;color:#52606d}
+
+
+
+  .sidebar-footer{
+
+    padding:1rem;border-top:1px solid rgba(0,0,0,0.04);background:linear-gradient(180deg,#fbfcfd,#fff);
+
+  }
+
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.6rem}
+
+  .stat-card{padding:.7rem;border-radius:14px;background:#fff;border:1px solid rgba(0,0,0,0.06);text-align:center;box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05)}
+
+  .stat-card .num{font-size:1.2rem;font-weight:700;color:var(--primary)}
+
+  .btn-add{width:100%;padding:.6rem;border-radius:14px;background:linear-gradient(135deg,var(--accent),#319795);color:#fff;border:none;font-weight:600;box-shadow:0 2px 4px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06)}
+
+  .btn-add:active{transform:translateY(1px)}
+
+  /* 药用植物卡片操作按钮样式 */
+  .herb-action-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+  
+  .herb-action-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.08);
+  }
+  
+  .herb-action-btn:active {
+    transform: translateY(0);
+  }
+  
+  .herb-action-btn-location {
+    color: var(--primary);
+  }
+  
+  .herb-action-btn-location:hover {
+    background: rgba(26, 54, 93, 0.05);
+    border-color: var(--primary);
+  }
+  
+  .herb-action-btn-edit {
+    color: var(--accent);
+  }
+  
+  .herb-action-btn-edit:hover {
+    background: rgba(44, 122, 123, 0.05);
+    border-color: var(--accent);
+  }
+  
+  .herb-action-btn-delete {
+    color: #e53e3e;
+  }
+  
+  .herb-action-btn-delete:hover {
+    background: rgba(229, 62, 62, 0.05);
+    border-color: #e53e3e;
+  }
+
+  /* 地图控件区 */
+
+  .map-controls{
+
+    position:absolute;top:12px;right:12px;z-index:1200;display:flex;flex-direction:column;gap:.5rem;
+
+  }
+
+  .map-controls button{
+    width:46px;height:46px;border-radius:12px;border:none;background:#fff;box-shadow:0 2px 4px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);display:flex;align-items:center;justify-content:center;cursor:pointer;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+
+
+
+
+.edit-form-input, .edit-form-textarea {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: #fff;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.edit-form-input:focus, .edit-form-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(44, 122, 123, 0.1);
+}
+
+.edit-form-textarea {
+  resize: vertical;
+  min-height: 60px;
+  max-height: 120px;
+}
+
+.edit-form-file-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.edit-form-file-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: #fff;
+  color: var(--muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.edit-form-file-btn:hover {
+  background: rgba(0, 0, 0, 0.02);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.edit-form-file-name {
+  flex: 1;
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.edit-form-location-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.edit-form-location-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: rgba(26, 54, 93, 0.05);
+  color: var(--primary);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.edit-form-location-btn:hover {
+  background: rgba(26, 54, 93, 0.1);
+  border-color: var(--primary);
+}
+
+.edit-form-location-info {
+  flex: 1;
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.edit-form-color-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.edit-form-color-input {
+  width: 60px;
+  height: 40px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.edit-form-color-presets {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.color-preset {
+  width: 32px;
+  height: 32px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+}
+
+.color-preset:hover {
+  transform: scale(1.1);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+
+.edit-modal-footer {
+  display: flex;
+  gap: 0.8rem;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+}
+
+.edit-btn {
+  padding: 0.6rem 1.2rem;
+  border-radius: 12px;
+  border: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.edit-btn-cancel {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--muted);
+}
+
+.edit-btn-cancel:hover {
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--primary);
+}
+
+.edit-btn-save {
+  background: linear-gradient(135deg, var(--accent), #319795);
+  color: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.edit-btn-save:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.edit-btn-save:active {
+  transform: translateY(0);
+}
+
+
+
+  /* 响应式 */
+
+  @media (max-width: 900px){
+
+    aside.sidebar{width:320px}
+
+    .map-area{min-width:200px}
+
+  }
+
+  @media (max-width: 768px){
+    /* 移动端布局调整为上下排列 */
+    .main{
+      flex-direction: column;
+      height: auto; /* 改为自动高度，允许内容延长 */
+      min-height: calc(100vh - 64px); /* 最小高度为视口高度减去头部 */
+      max-width: 100vw;
+      margin: 0;
+      border-radius: 0;
+    }
+    
+    /* 地图区域占据上半部分 */
+    .map-area{
+      height: 40vh; /* 使用视口高度单位，确保地图区域不会过大 */
+      min-height: 300px; /* 设置最小高度 */
+      min-width: 100%;
+      border-right: none;
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+      border-radius: 0;
+      position: relative; /* 确保地图容器有定位上下文 */
+    }
+    
+    /* 确保地图容器在移动端正确显示 */
+    .map-area #map {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+    
+    /* 侧边栏调整为下半部分，增加高度以显示所有功能键 */
+    aside.sidebar{
+      position: static;
+      width: 100%;
+      height: auto; /* 改为自动高度，允许内容延长 */
+      min-height: 50vh; /* 最小高度为视口高度的50% */
+      transform: none;
+      z-index: 1;
+      border-left: none;
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* 侧边栏折叠状态在移动端不适用 */
+    .sidebar.collapsed{
+      transform: none;
+      display: block;
+    }
+    
+    /* 列表区域确保可滚动 */
+    .list-area{
+      overflow-y: auto;
+      padding: 0.8rem;
+      flex: 1; /* 确保列表区域占据剩余空间 */
+    }
+    
+    /* 优化侧边栏底部区域在移动端的显示 */
+    .sidebar-footer {
+      padding: 0.6rem 0.8rem;
+      border-top: 1px solid rgba(0,0,0,0.04);
+      background:linear-gradient(180deg,#fbfcfd,#fff);
+    }
+    
+    /* 减少统计区域间距 */
+    .stats {
+      gap: 0.4rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .stat-card {
+      padding: 0.5rem;
+    }
+    
+    .stat-card .num {
+      font-size: 1.1rem;
+    }
+    
+    /* 调整按钮大小和间距 */
+    .btn-add {
+      padding: 0.5rem;
+      font-size: 0.9rem;
+    }
+    
+    /* 功能按钮区域调整为垂直布局，确保在小屏幕上完整显示 */
+    .sidebar-footer > div[style*='display:flex;gap'] {
+      flex-direction: column;
+      gap: 0.4rem !important;
+      margin-top: 0.4rem !important;
+    }
+    
+    /* 调整功能按钮样式 */
+    .sidebar-footer button:not(.btn-add) {
+      font-size: 0.85rem;
+      padding: 0.45rem 0.6rem;
+    }
+    
+    /* 调整地图控件位置 */
+    .map-controls{
+      top: 70px;
+      right: 12px;
+    }
+    
+    /* 移动端药用植物卡片调整 */
+    .herb-card{
+      padding: 0.6rem;
+      margin-bottom: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%;
+      min-width: 0; /* 确保flex子项可以收缩 */
+    }
+    
+    /* 移动端药用植物卡片内部元素调整 */
+    .herb-card .herb-icon {
+      min-width: 40px;
+      height: 40px;
+      font-size: 1rem;
+    }
+    
+    .herb-card .herb-meta {
+      width: 100%;
+    }
+    
+    .herb-card .herb-meta h4 {
+      font-size: 0.9rem;
+      margin-bottom: 0.3rem;
+    }
+    
+    .herb-card .herb-meta p {
+      font-size: 0.8rem;
+      line-height: 1.3;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    
+    .herb-card .herb-image-container {
+      height: 80px;
+      margin-top: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .herb-card .herb-action-btn {
+      width: 32px;
+      height: 32px;
+      font-size: 0.85rem;
+    }
+    
+    /* 移动端药用植物卡片操作按钮横排布局 */
+    .herb-card > div[style*='margin-left:auto'] {
+      margin-left: 0 !important;
+      margin-top: 0.5rem;
+      width: 100%;
+      justify-content: center !important; /* 居中排列 */
+      flex-direction: row !important;
+      gap: 8px !important;
+    }
+    
+    .herb-card .herb-number {
+      width: 24px;
+      height: 24px;
+      font-size: 0.75rem;
+      top: -6px;
+      left: -6px;
+    }
+    
+    /* 隐藏头部装饰元素 */
+    .header-decoration {
+      display: none;
+    }
+    
+    /* 优化搜索框大小 */
+    .search-input{
+      padding: 0.4rem 0.5rem;
+    }
+    
+    /* 优化页头为app风格 */
+    header.app-header {
+      padding: 0.5rem 0.8rem;
+      border-radius: 0;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .school-logo {
+      width: 40px;
+      height: 40px;
+    }
+    
+    .school-logo i {
+      font-size: 1.4rem;
+    }
+    
+    .brand h1 {
+      font-size: 0.95rem;
+      letter-spacing: 0;
+    }
+    
+    .brand-subtitle {
+      display: none; /* 在移动端隐藏副标题 */
+    }
+    
+    /* 隐藏头部装饰元素 */
+    .header-decoration {
+      display: none;
+    }
+    
+    /* 简化页脚，使其更紧凑 */
+    .app-footer {
+      padding: 0.8rem 0 0.3rem;
+      margin-top: 0;
+      border-radius: 0;
+    }
+    
+    .footer-content {
+      padding: 0 0.8rem;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    
+    .footer-section h4 {
+      font-size: 0.9rem;
+      margin-bottom: 0.4rem;
+      padding-bottom: 0.3rem;
+    }
+    
+    .footer-section p {
+      font-size: 0.8rem;
+      margin-bottom: 0.3rem;
+      line-height: 1.4;
+    }
+    
+    .footer-bottom {
+      margin-top: 0.8rem;
+      padding: 0.6rem 0.8rem;
+    }
+    
+    .footer-bottom p {
+      font-size: 0.7rem;
+      padding: 0;
+    }
+    
+    /* 调整主体区域，移除外边距 */
+    .main {
+      margin: 0;
+    }
+  }
+
+
+
+  /* 细节动画 */
+
+  .fade-in{animation:fadeIn .28s ease both}
+
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* 按钮悬停动画 */
+  .btn-hover {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .btn-hover::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+  }
+  
+  .btn-hover:hover::before {
+    left: 100%;
+  }
+  
+  /* 卡片进入动画 */
+  .herb-card {
+    animation: slideInUp 0.4s ease-out both;
+  }
+  
+  @keyframes slideInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  /* 脉冲动画 */
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(44, 122, 123, 0.4);
+    }
+    70% {
+      box-shadow: 0 0 0 10px rgba(44, 122, 123, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(44, 122, 123, 0);
+    }
+  }
+  
+  .pulse {
+    animation: pulse 2s infinite;
+  }
+  
+  /* 轻微摇晃动画 */
+  @keyframes gentle-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-2px); }
+    75% { transform: translateX(2px); }
+  }
+  
+  .shake:hover {
+    animation: gentle-shake 0.3s ease-in-out;
+  }
+  
+  /* 图标旋转动画 */
+  @keyframes icon-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  
+  .icon-spin:hover {
+    animation: icon-spin 0.8s ease-in-out;
+  }
+  
+  /* 页面元素淡入效果 */
+  .fade-in-delay-1 {
+    animation: fadeIn 0.5s ease-out 0.1s both;
+  }
+  
+  .fade-in-delay-2 {
+    animation: fadeIn 0.5s ease-out 0.2s both;
+  }
+  
+  .fade-in-delay-3 {
+    animation: fadeIn 0.5s ease-out 0.3s both;
+  }
+  
+  /* 平滑过渡效果 */
+  .smooth-transition {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  /* 缩放动画 */
+  @keyframes scale-in {
+    from {
+      transform: scale(0.9);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  
+  .scale-in {
+    animation: scale-in 0.3s ease-out both;
+  }
+
+
+
+</style>
+
+</head>
+
+<body>
+
+
+
+<div id="app">
+
+  <header class="app-header fade-in-delay-1">
+
+    <div class="brand">
+      <div class="school-logo">
+        <i class="fas fa-school"></i>
+      </div>
+      <div>
+        <h1>深圳市龙岗区布吉中学校园药用植物录入查询系统</h1>
+        <p class="brand-subtitle">布吉中学内部学习使用 · 版权所有 © 2025</p>
+      </div>
+    </div>
+
+    <div class="header-decoration">
+      <div class="decoration-item">
+        <i class="fas fa-seedling"></i>
+        <span>生态校园</span>
+      </div>
+      <div class="decoration-item">
+        <i class="fas fa-graduation-cap"></i>
+        <span>教学实践</span>
+      </div>
+      <div class="decoration-item">
+        <i class="fas fa-flask"></i>
+        <span>科学研究</span>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:.6rem;align-items:center">
+
+      <button id="toggleSidebarBtn" class="btn btn-light btn-hover shake" title="打开/关闭侧边栏"><i class="fas fa-bars"></i></button>
+
+    </div>
+
+  </header>
+
+
+
+  <main class="main fade-in-delay-2">
+
+    <section class="map-area smooth-transition" aria-label="地图区域">
+
+      <div id="map" role="application" aria-label="校园地图"></div>
+
+    </section>
+
+
+
+    <aside class="sidebar scale-in" id="sidebar" role="complementary" aria-label="药用植物侧栏">
+
+      <div class="panel-head">
+
+        <h2><i class="fas fa-leaf" style="color:var(--accent);margin-right:0.5rem;"></i>药用植物资源查询</h2>
+
+      </div>
+
+
+
+      <div class="search-wrap smooth-transition">
+
+        <div class="search-input">
+
+          <i class="fas fa-search" style="color:var(--muted)"></i>
+
+          <input id="searchInput" placeholder="搜索药用植物名称或功效..." aria-label="搜索药用植物">
+
+        </div>
+
+      </div>
+
+
+
+      <div class="list-area" id="herbList" aria-live="polite">
+
+        <!-- 列表动态渲染 -->
+
+      </div>
+
+
+
+      <div class="sidebar-footer fade-in-delay-3">
+
+        <div class="stats">
+
+          <div class="stat-card smooth-transition">
+
+            <div style="font-size:.85rem;color:#55606a">已收录药用植物</div>
+
+            <div id="recordedCount" class="num">0</div>
+
+          </div>
+
+          <div class="stat-card smooth-transition">
+
+            <div style="font-size:.85rem;color:#55606a">活跃标记数</div>
+
+            <div id="markerCount" class="num">0</div>
+
+          </div>
+
+        </div>
+
+
+
+        <button id="addHerbBtn" class="btn-add btn-hover pulse"><i class="fas fa-plus-circle"></i> 添加新药用植物</button>
+
+        <div style="display:flex;gap:.5rem;margin-top:.6rem">
+
+          <button id="exportBtn" class="btn btn-outline-secondary w-100 btn-hover"><i class="fas fa-file-excel"></i> 导出 Excel</button>
+          <button id="exportJSONBtn" class="btn btn-outline-info w-100 btn-hover"><i class="fas fa-file-export"></i> 导出数据(JSON)</button>
+        </div>
+        
+        <div style="display:flex;gap:.5rem;margin-top:.5rem">
+          <button id="importJSONBtn" class="btn btn-outline-success w-100 btn-hover"><i class="fas fa-file-import"></i> 导入数据(JSON)</button>
+          
+          <button id="clearLocalBtn" class="btn btn-outline-danger w-100 btn-hover"><i class="fas fa-trash-alt"></i> 清空自定义</button>
+        </div>
+
+      </div>
+
+    </aside>
+
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h4>关于系统</h4>
+        <p>布吉中学校园药用植物录入查询系统，为师生提供便捷的药用植物信息录入定位查询与教学研究服务。</p>
+        <p class="tech-support">技术支持：高二8班自主研发</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 深圳市龙岗区布吉中学<sup>®</sup> 版权所有 · 仅供布吉中学内部使用 · 版本号：1.0.0 · 更新时间：2025年9月</p>
+    </div>
+  </footer>
+</div>
+
+
+
+<!-- 轻量模态容器（动态插入内容） -->
+
+<div id="modalRoot" style="display:none"></div>
+
+
+
+<!-- 加载动画已移除，使网站更加丝滑 -->
+
+
+
+<!-- 高德地图 JS（请替换为自己的 key） -->
+
+<script src="https://webapi.amap.com/maps?v=2.0&key=4024eb5f82c5c3e8a1e0d7f85c27a4a4"></script>
+
+
+
+<script>
+
+/* ====== 全局状态 ====== */
+
+// 默认无初始化数据，保留用户上传的数据
+const DEFAULT_PRESET_HERBS = [];
+
+// 用于在HTML中存储药用植物数据的容器ID
+const DATA_STORAGE_ELEMENT_ID = 'herbDataStorage';
+
+
+
+let map = null;
+
+let markersById = new Map(); // id -> marker
+
+let recordedHerbs = []; // 从HTML存储或默认读取的“已收录”药用植物（只保留已收录）
+
+
+
+/* ====== UI 元素 ====== */
+
+const sidebar = document.getElementById('sidebar');
+
+const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+
+const herbListEl = document.getElementById('herbList');
+
+const searchInput = document.getElementById('searchInput');
+
+const addHerbBtn = document.getElementById('addHerbBtn');
+
+const recordedCountEl = document.getElementById('recordedCount');
+
+const markerCountEl = document.getElementById('markerCount');
+
+const modalRoot = document.getElementById('modalRoot');
+
+const globalLoader = document.getElementById('globalLoader');
+
+const exportBtn = document.getElementById('exportBtn');
+
+const clearLocalBtn = document.getElementById('clearLocalBtn');
+
+
+
+/* ====== 初始化地图并加载控件 ====== */
+
+function initMap() {
+  console.log('开始初始化地图...');
+  
+  // 检测是否为移动端，设置不同的缩放级别
+  const isMobile = window.innerWidth <= 768;
+  const initialZoom = isMobile ? 16 : 18; // 移动端缩小地图
+  
+  map = new AMap.Map('map', {
+    center: [114.114883, 22.608998],
+    zoom: initialZoom,
+    viewMode: '2D', // 改为2D模式
+    showLabel: false,
+    pitch: 0, // 2D模式下设置为0
+    visible: true
+  });
+
+  // 监听地图初始化完成事件
+  map.on('complete', function() {
+    console.log('地图初始化完成');
+    
+    // 确保地图在移动端正确显示
+    if (window.innerWidth <= 768) {
+      // 延迟执行以确保DOM已完全渲染
+      setTimeout(() => {
+        if (map && map.setSize) {
+          map.setSize();
+          console.log('移动端地图大小已调整');
+        }
+      }, 300);
+    }
+    
+    // 加载卫星图层插件
+    AMap.plugin(['AMap.TileLayer'], function() {
+      // 创建卫星图层并添加到地图
+      var satelliteLayer = new AMap.TileLayer.Satellite();
+      satelliteLayer.setMap(map);
+    });
+
+    // 基本控件 - ToolBar / Scale 等
+    AMap.plugin(['AMap.ToolBar','AMap.Scale','AMap.ControlBar'], () => {
+      map.addControl(new AMap.ToolBar({position:'RT',offset:new AMap.Pixel(10,10)}));
+      map.addControl(new AMap.Scale({position:'BL'}));
+      
+      // 尝试添加鹰眼控件，如果可用的话
+      try {
+        if (AMap.OverView) {
+          map.addControl(new AMap.OverView({isOpen:true,visible:true}));
+        }
+      } catch(e) {
+        console.warn('鹰眼控件不可用，已跳过加载', e);
+      }
+    });
+
+    // 添加布吉中学文字标注
+    AMap.plugin(['AMap.Text'], () => {
+      const text = new AMap.Text({
+        position: [114.11368, 22.609633],
+        text: '📍 布吉中学',
+        offset: new AMap.Pixel(-40, -10),
+        style: {
+          'padding': '5px 10px',
+          'background-color': 'rgba(255, 255, 255, 0.8)',
+          'border': '1px solid #d9d9d9',
+          'border-radius': '4px',
+          'font-size': '16px',
+          'font-weight': 'bold',
+          'font-family': '"Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Segoe UI", sans-serif',
+          'color': '#333'
+        }
+      });
+      text.setMap(map);
+    });
+
+    // 添加平滑曲线连接指定坐标点
+    AMap.plugin(['AMap.Polyline'], () => {
+      // 定义坐标点数组
+      const points = [
+        [114.113583, 22.609531],
+        [114.113553, 22.608806],
+        [114.115254, 22.607458],
+        [114.11593, 22.609203],
+        [114.115703, 22.609838],
+        [114.115112, 22.60976],
+        [114.114882, 22.609629],
+        [114.113643, 22.609545]
+      ];
+      
+      // 创建平滑曲线
+      const curve = new AMap.Polyline({
+        path: points,
+        strokeColor: '#1E90FF', // 高级浅蓝色
+        strokeWeight: 3,
+        strokeOpacity: 0.8,
+        strokeStyle: 'solid',
+        smooth: true, // 开启平滑曲线
+        smoothMethod: 'bezier' // 使用贝塞尔曲线平滑
+      });
+      
+      curve.setMap(map);
+    });
+
+    // 地图交互绑定（点击选位用于模态选择）
+    map.on('click', (e) => {
+      // 如果 modal 要求选择位置，会监听临时事件（在 openAddModal 时注入）
+      if (map._chooseLocationHandler) {
+        const {resolve} = map._chooseLocationHandler;
+        resolve({lat:e.lnglat.getLat(),lng:e.lnglat.getLng()});
+        // 清除 handler
+        delete map._chooseLocationHandler;
+      }
+    });
+    
+    console.log('地图所有组件加载完成');
+    
+    // 触发自定义事件，通知地图初始化完成
+    window.dispatchEvent(new CustomEvent('mapInitialized'));
+  });
+}
+
+
+
+/* ====== 本地存储操作 ====== */
+function loadFromStorage(){
+  try {
+    // 尝试从HTML元素中读取数据
+    const storageElement = document.getElementById(DATA_STORAGE_ELEMENT_ID);
+    if (storageElement) {
+      const raw = storageElement.textContent;
+      if(raw) {
+        try {
+          const arr = JSON.parse(raw);
+          if(Array.isArray(arr) && arr.length) {
+            // 验证并修复数据
+            const validatedData = arr.map(item => {
+              if (!item || typeof item !== 'object') return null;
+              
+              // 确保坐标是数字类型
+              if (typeof item.lat !== 'number') item.lat = parseFloat(item.lat) || 0;
+              if (typeof item.lng !== 'number') item.lng = parseFloat(item.lng) || 0;
+              
+              // 确保有必要的字段
+              if (!item.id) item.id = Date.now() + Math.random();
+              if (!item.name) item.name = '未命名药用植物';
+              if (!item.description) item.description = '';
+              
+              return item;
+            }).filter(item => item !== null); // 过滤掉无效数据
+            
+            console.log('从HTML存储加载到有效数据:', validatedData.length, '条');
+            return validatedData;
+          }
+        } catch(parseError) {
+          console.warn('HTML存储数据解析失败，尝试从localStorage恢复:', parseError);
+        }
+      }
+    }
+    
+    // HTML存储为空或解析失败，尝试从localStorage备份恢复
+    try {
+      const localStorageData = localStorage.getItem('herbDataBackup');
+      if (localStorageData) {
+        const arr = JSON.parse(localStorageData);
+        if(Array.isArray(arr) && arr.length) {
+          console.log('从localStorage备份恢复数据:', arr.length, '条');
+          
+          // 获取或创建存储元素，并将恢复的数据写入HTML
+          let storageElement = document.getElementById(DATA_STORAGE_ELEMENT_ID);
+          if (!storageElement) {
+            storageElement = createStorageElement();
+          }
+          storageElement.textContent = localStorageData;
+          
+          // 验证并修复数据
+          return arr.map(item => {
+            if (!item || typeof item !== 'object') return null;
+            
+            // 确保坐标是数字类型
+            if (typeof item.lat !== 'number') item.lat = parseFloat(item.lat) || 0;
+            if (typeof item.lng !== 'number') item.lng = parseFloat(item.lng) || 0;
+            
+            // 确保有必要的字段
+            if (!item.id) item.id = Date.now() + Math.random();
+            if (!item.name) item.name = '未命名药用植物';
+            if (!item.description) item.description = '';
+            
+            return item;
+          }).filter(item => item !== null); // 过滤掉无效数据
+        }
+      }
+    } catch(localStorageError) {
+      console.warn('从localStorage恢复数据失败:', localStorageError);
+    }
+    
+    // 如果存储元素不存在，创建一个
+    if (!document.getElementById(DATA_STORAGE_ELEMENT_ID)) {
+      createStorageElement();
+    }
+    
+    console.log('没有找到有效的药用植物数据');
+    return [];
+    
+  } catch(e) {
+    console.error('加载数据时发生严重错误:', e);
+    
+    // 创建存储元素（如果不存在）
+    if (!document.getElementById(DATA_STORAGE_ELEMENT_ID)) {
+      createStorageElement();
+    }
+    
+    return [];
+  }
+}
+
+// 创建用于存储数据的HTML元素
+function createStorageElement() {
+  const storageElement = document.createElement('div');
+  storageElement.id = DATA_STORAGE_ELEMENT_ID;
+  storageElement.style.display = 'none'; // 隐藏元素
+  storageElement.style.whiteSpace = 'pre'; // 保留空白字符
+  document.body.appendChild(storageElement);
+  return storageElement;
+}
+
+function saveToStorage(arr) {
+  try {
+    // 在保存前验证数据
+    const validData = arr.filter(item => {
+      return item && 
+             typeof item === 'object' && 
+             typeof item.lat === 'number' && 
+             typeof item.lng === 'number' &&
+             item.id && 
+             item.name;
+    });
+    
+    // 获取或创建存储元素
+    let storageElement = document.getElementById(DATA_STORAGE_ELEMENT_ID);
+    if (!storageElement) {
+      storageElement = createStorageElement();
+    }
+    
+    // 将数据保存到HTML元素
+    storageElement.textContent = JSON.stringify(validData, null, 2);
+    console.log('成功保存到HTML', validData.length, '条药用植物数据');
+    
+    // 同时保存到localStorage，提供额外的数据持久化保障
+    try {
+      localStorage.setItem('herbDataBackup', JSON.stringify(validData, null, 2));
+      console.log('成功保存到localStorage作为备份');
+    } catch(e) {
+      console.warn('保存到localStorage失败，可能是存储空间不足:', e);
+    }
+  } catch(e) {
+    console.error('保存到HTML存储失败:', e);
+  }
+}
+
+
+
+/* ====== 标记与列表同步 ====== */
+
+function clearAllCustomMarkers(){
+
+  for(const [id, m] of markersById.entries()){
+
+    if(m && m.remove) m.remove();
+
+  }
+
+  markersById.clear();
+
+}
+
+
+
+function createMarkerForHerb(h){
+  // 确保坐标数据存在且有效
+  if (!h || typeof h.lat !== 'number' || typeof h.lng !== 'number') {
+    console.error('无效的药用植物坐标数据:', h);
+    return;
+  }
+
+  const markerColor = h.color || (h.custom ? '#2980B9' : '#2C3E50');
+  
+  // 获取药用植物在列表中的序号
+  const herbIndex = recordedHerbs.findIndex(herb => herb.id === h.id) + 1;
+  
+  const iconSvg = encodeURIComponent(`
+    <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>
+      <circle cx="12" cy="8" r="8" fill="${markerColor}"/>
+      <text x="12" y="13" font-family="Arial" font-size="10" font-weight="bold" text-anchor="middle" fill="white">${herbIndex}</text>
+      <path d="M12 16v8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" />
+    </svg>
+  `);
+
+  const icon = new AMap.Icon({image:`data:image/svg+xml,${iconSvg}`,size:new AMap.Size(36,36),imageSize:new AMap.Size(36,36)});
+
+
+
+  const marker = new AMap.Marker({
+
+    position:[h.lng, h.lat],
+
+    icon,
+
+    offset: new AMap.Pixel(-18,-36),
+
+    title: h.name,
+
+    animation: "AMAP_ANIMATION_DROP" // 添加标记点下落动画
+
+  });
+
+
+
+  marker.on('click', ()=>openInfoWindow(h, marker));
+  
+  // 添加悬停动画效果
+  marker.on('mouseover', () => {
+    marker.setAnimation("AMAP_ANIMATION_BOUNCE");
+  });
+  
+  marker.on('mouseout', () => {
+    marker.setAnimation("AMAP_ANIMATION_NONE");
+  });
+
+  marker.addTo(map);
+  markersById.set(h.id, marker);
+
+}
+
+
+
+/* info window 自适应内容（支持图片/编辑/删除） */
+
+function openInfoWindow(h, marker){
+
+  map.clearInfoWindow();
+
+
+
+  // 构建内容（简洁、响应式）
+  let inner = document.createElement('div');
+
+  // 检测是否为移动端，设置不同的样式
+  const isMobile = window.innerWidth <= 768;
+  
+  if (isMobile) {
+    // 移动端样式：更小的尺寸和更紧凑的布局
+    inner.style.minWidth='180px';
+    inner.style.maxWidth='240px';
+    inner.style.padding='0.6rem';
+    inner.style.lineHeight='1.2';
+    inner.style.fontSize='0.8rem';
+    inner.style.borderRadius='16px'; // 减小圆角
+  } else {
+    // PC端样式
+    inner.style.minWidth='260px';
+    inner.style.maxWidth='360px';
+    inner.style.padding='1.2rem';
+    inner.style.lineHeight='1.45';
+    inner.style.fontSize='0.95rem';
+    inner.style.borderRadius='20px';
+  }
+  
+  inner.style.background = '#fff';
+  inner.style.borderRadius = '20px';
+  inner.style.boxShadow = '0 10px 25px rgba(0, 0, 0, 0.1), 0 4px 10px rgba(0, 0, 0, 0.05)';
+  inner.style.border = '1px solid rgba(0, 0, 0, 0.05)';
+
+
+
+  const title = document.createElement('h4');
+  title.textContent = h.name;
+  title.style.margin='0 0 0.3rem 0'; // 减小底部边距
+  title.style.color = 'var(--primary)';
+  
+  if (isMobile) {
+    title.style.fontSize='0.9rem'; // 减小字体大小
+    title.style.fontWeight='600';
+  } else {
+    title.style.fontSize='1.1rem';
+    title.style.fontWeight='600';
+  }
+  
+  inner.appendChild(title);
+
+
+
+  const desc = document.createElement('div');
+  desc.textContent = h.description || '';
+  desc.style.color = '#55606a';
+  
+  if (isMobile) {
+    desc.style.marginBottom='0.6rem'; // 减小底部边距
+    desc.style.fontSize='0.75rem'; // 减小字体大小
+  } else {
+    desc.style.marginBottom='1rem';
+  }
+  
+  inner.appendChild(desc);
+
+
+
+  if(h.image){
+
+    const imgWrap = document.createElement('div');
+    
+    if (isMobile) {
+      imgWrap.style.marginBottom='0.6rem'; // 减小底部边距
+      imgWrap.style.borderRadius='10px'; // 减小圆角
+    } else {
+      imgWrap.style.marginBottom='1rem';
+      imgWrap.style.borderRadius='14px';
+    }
+    
+    imgWrap.style.overflow='hidden';
+    imgWrap.style.boxShadow='0 1px 3px rgba(0, 0, 0, 0.08)';
+    
+    const img = document.createElement('img');
+    img.src = h.image;
+    img.alt = h.name;
+    img.style.width = '100%';
+    
+    if (isMobile) {
+      img.style.maxHeight = '100px'; // 进一步减小移动端图片高度
+    } else {
+      img.style.maxHeight = '180px'; // PC端保持原有高度
+    }
+    
+    img.style.objectFit = 'cover';
+    imgWrap.appendChild(img);
+    inner.appendChild(imgWrap);
+
+  }
+
+
+
+  // 操作按钮行
+  const btnRow = document.createElement('div');
+  btnRow.style.display='flex';
+  
+  if (isMobile) {
+    btnRow.style.gap='0.4rem'; // 减小按钮间距
+    btnRow.style.marginTop='0.4rem'; // 减小顶部边距
+  } else {
+    btnRow.style.gap='0.7rem';
+    btnRow.style.marginTop='0.5rem';
+  }
+  
+  inner.appendChild(btnRow);
+
+
+
+  const btnEdit = document.createElement('button');
+  btnEdit.className='btn btn-sm btn-hover';
+  btnEdit.innerHTML='<i class="fas fa-edit"></i> 编辑';
+  btnEdit.style.flex='1';
+  
+  if (isMobile) {
+    btnEdit.style.padding='0.3rem 0.5rem'; // 减小内边距
+    btnEdit.style.borderRadius='8px'; // 减小圆角
+    btnEdit.style.fontSize='0.75rem'; // 减小字体大小
+  } else {
+    btnEdit.style.padding='0.5rem 0.8rem';
+    btnEdit.style.borderRadius='12px';
+    btnEdit.style.fontSize='0.9rem';
+  }
+  
+  btnEdit.style.fontWeight='500';
+  btnEdit.style.background='linear-gradient(135deg, var(--accent), #319795)';
+  btnEdit.style.color='white';
+  btnEdit.style.border='none';
+  btnEdit.style.boxShadow='0 2px 4px rgba(0, 0, 0, 0.1)';
+  btnEdit.addEventListener('click', ()=>openEditModal(h));
+  btnRow.appendChild(btnEdit);
+
+
+
+  const btnDel = document.createElement('button');
+  btnDel.className='btn btn-sm btn-hover';
+  btnDel.innerHTML='<i class="fas fa-trash-alt"></i> 删除';
+  btnDel.style.flex='1';
+  
+  if (isMobile) {
+    btnDel.style.padding='0.3rem 0.5rem'; // 减小内边距
+    btnDel.style.borderRadius='8px'; // 减小圆角
+    btnDel.style.fontSize='0.75rem'; // 减小字体大小
+  } else {
+    btnDel.style.padding='0.5rem 0.8rem';
+    btnDel.style.borderRadius='12px';
+    btnDel.style.fontSize='0.9rem';
+  }
+  
+  btnDel.style.fontWeight='500';
+  btnDel.style.background='linear-gradient(135deg, #e53e3e, #c53030)';
+  btnDel.style.color='white';
+  btnDel.style.border='none';
+  btnDel.style.boxShadow='0 2px 4px rgba(0, 0, 0, 0.1)';
+  btnDel.addEventListener('click', ()=>deleteHerb(h.id));
+  btnRow.appendChild(btnDel);
+
+
+
+  const infoWindow = new AMap.InfoWindow({
+    content: inner,
+    offset: new AMap.Pixel(0, isMobile ? -25 : -36) // 移动端使用更小的偏移量
+  });
+  
+  // 移动端调整InfoWindow位置，确保在屏幕内可见
+  if (isMobile) {
+    // 获取地图容器的尺寸
+    const mapContainer = document.getElementById('map');
+    if (mapContainer) {
+      const mapHeight = mapContainer.offsetHeight;
+      const mapWidth = mapContainer.offsetWidth;
+      
+      // 获取标记点的屏幕坐标
+      const pixel = map.lngLatToContainer(marker.getPosition());
+      
+      // 如果标记点靠近屏幕底部，调整InfoWindow位置
+      if (pixel.y > mapHeight * 0.7) {
+        infoWindow.setOffset(new AMap.Pixel(0, 25)); // 反向偏移，显示在标记点上方
+      }
+    }
+  }
+  
+  infoWindow.open(map, marker.getPosition());
+
+}
+
+
+
+/* 刷新侧边栏列表（全部从 recordedHerbs 渲染） */
+function renderHerbList(filterText=''){
+  herbListEl.innerHTML = '';
+
+  const list = recordedHerbs.filter(h=>{
+    const t = filterText.trim().toLowerCase();
+    if(!t) return true;
+    return (h.name||'').toLowerCase().includes(t) || (h.description||'').toLowerCase().includes(t);
+  });
+
+  // 检查是否为移动端
+  const isMobile = window.innerWidth <= 768;
+  
+  if (isMobile && list.length > 0) {
+    // 移动端：创建滑动容器
+    const slider = document.createElement('div');
+    slider.className = 'herb-card-slider';
+    
+    // 将卡片分成每组3个
+    const groupSize = 3;
+    for (let i = 0; i < list.length; i += groupSize) {
+      const group = list.slice(i, i + groupSize);
+      
+      // 创建卡片组
+      const cardGroup = document.createElement('div');
+      cardGroup.className = 'herb-card-group';
+      
+      // 为组内的每个卡片创建元素
+      group.forEach((h, indexInGroup) => {
+        const card = createHerbCard(h, i + indexInGroup);
+        cardGroup.appendChild(card);
+      });
+      
+      slider.appendChild(cardGroup);
+    }
+    
+    herbListEl.appendChild(slider);
+  } else {
+    // PC端：保持原有布局
+    for(const h of list){
+      const card = createHerbCard(h, list.indexOf(h));
+      herbListEl.appendChild(card);
+    }
+  }
+
+  recordedCountEl.textContent = recordedHerbs.length;
+  markerCountEl.textContent = markersById.size;
+}
+
+/* 创建单个药用植物卡片元素 */
+function createHerbCard(h, index) {
+  const card = document.createElement('div');
+  card.className = 'herb-card scale-in';
+  card.dataset.id = h.id;
+  card.style.position = 'relative'; // 为绝对定位的序号提供参考
+  card.style.animationDelay = `${index * 0.05}s`; // 为每个卡片添加不同的延迟
+
+  // 添加序号
+  const number = document.createElement('div');
+  number.className = 'herb-number';
+  number.textContent = recordedHerbs.indexOf(h) + 1; // 按收录顺序显示序号
+  card.appendChild(number);
+
+  const icon = document.createElement('div');
+  icon.className='herb-icon icon-spin';
+  icon.innerHTML = `<i class="fas fa-leaf"></i>`;
+  // 设置图标颜色与标记点颜色一致
+  const markerColor = h.color || (h.custom ? '#2980B9' : '#2C3E50');
+  icon.style.color = markerColor;
+  card.appendChild(icon);
+
+  const meta = document.createElement('div');
+  meta.className='herb-meta';
+
+  const title = document.createElement('h4');
+  title.textContent = h.name;
+  meta.appendChild(title);
+
+  // 添加药用植物图片预览
+  if(h.image){
+    const imgContainer = document.createElement('div');
+    imgContainer.className = 'herb-image-container';
+    imgContainer.style.marginTop = '8px';
+    imgContainer.style.marginBottom = '8px';
+    imgContainer.style.position = 'relative';
+    imgContainer.style.overflow = 'hidden';
+    imgContainer.style.borderRadius = '8px';
+    imgContainer.style.height = '100px';
+    
+    const img = document.createElement('img');
+    img.src = h.image;
+    img.alt = h.name;
+    img.style.width = '100%';
+    img.style.height = '100%';
+    img.style.objectFit = 'cover';
+    img.style.transition = 'transform 0.3s ease';
+    
+    // 添加悬停效果
+    imgContainer.addEventListener('mouseenter', () => {
+      img.style.transform = 'scale(1.05)';
+    });
+    
+    imgContainer.addEventListener('mouseleave', () => {
+      img.style.transform = 'scale(1)';
+    });
+    
+    imgContainer.appendChild(img);
+    meta.appendChild(imgContainer);
+  }
+
+  const p = document.createElement('p');
+  p.textContent = h.description || '';
+  meta.appendChild(p);
+  card.appendChild(meta);
+
+  // 操作按钮（内嵌，显示在右侧）
+  const ops = document.createElement('div');
+  ops.style.marginLeft='auto';
+  ops.style.display='flex';
+  ops.style.flexDirection='column';
+  ops.style.gap='4px';
+  ops.style.alignItems='flex-end';
+
+  // 定位按钮
+  const btnGo = document.createElement('button');
+  btnGo.className='herb-action-btn herb-action-btn-location btn-hover';
+  btnGo.innerHTML='<i class="fas fa-location-dot"></i>';
+  btnGo.title='定位到地图';
+  btnGo.addEventListener('click', (ev)=>{
+    ev.stopPropagation();
+    const marker = markersById.get(h.id);
+    
+    // 移动端：滚动到地图区域
+    if (window.innerWidth <= 768) {
+      const mapArea = document.querySelector('.map-area');
+      if (mapArea) {
+        mapArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+    
+    if(marker){ 
+      map.setCenter([h.lng,h.lat]); 
+      // 移动端：设置合适的缩放级别
+      if (window.innerWidth <= 768) {
+        map.setZoom(17); // 比初始缩放级别大一点，但比PC端小
+      }
+      openInfoWindow(h, marker); 
+    }
+    else { 
+      map.setCenter([h.lng,h.lat]); 
+      // 移动端：设置合适的缩放级别
+      if (window.innerWidth <= 768) {
+        map.setZoom(17); // 比初始缩放级别大一点，但比PC端小
+      }
+    }
+  });
+  ops.appendChild(btnGo);
+
+  // 编辑按钮
+  const btnE = document.createElement('button');
+  btnE.className='herb-action-btn herb-action-btn-edit btn-hover';
+  btnE.innerHTML='<i class="fas fa-edit"></i>';
+  btnE.title='编辑';
+  btnE.addEventListener('click',(ev)=>{
+    ev.stopPropagation();
+    openEditModal(h);
+  });
+  ops.appendChild(btnE);
+
+  // 删除按钮
+  const btnD = document.createElement('button');
+  btnD.className='herb-action-btn herb-action-btn-delete btn-hover shake';
+  btnD.innerHTML='<i class="fas fa-trash"></i>';
+  btnD.title='删除';
+  btnD.addEventListener('click',(ev)=>{
+    ev.stopPropagation();
+    deleteHerb(h.id);
+  });
+  ops.appendChild(btnD);
+
+  card.appendChild(ops);
+
+  card.addEventListener('click', ()=>{
+    const marker = markersById.get(h.id);
+    if(marker) openInfoWindow(h, marker);
+    else map.setCenter([h.lng,h.lat]);
+  });
+
+  return card;
+}
+
+
+
+/* 将 recordedHerbs 渲染到地图（先清除自定义标记再添加） */
+
+function syncMarkers(){
+  // 移除所有现有标记
+  for(const m of markersById.values()){
+    if(m && m.remove) m.remove();
+  }
+  markersById.clear();
+
+  // 确保recordedHerbs是有效的数组
+  if (!Array.isArray(recordedHerbs)) {
+    console.error('recordedHerbs不是有效数组:', recordedHerbs);
+    recordedHerbs = [];
+    return;
+  }
+  
+  console.log('开始同步标记，当前药用植物数量:', recordedHerbs.length);
+
+  // 添加每一条，并进行数据验证
+  for(const h of recordedHerbs){
+    // 验证药用植物数据
+    if (!h || typeof h !== 'object') {
+      console.warn('跳过无效的药用植物数据:', h);
+      continue;
+    }
+    
+    // 确保坐标是数字类型
+    if (typeof h.lat !== 'number' || typeof h.lng !== 'number') {
+      console.warn('药用植物坐标无效，尝试修复:', h);
+      h.lat = parseFloat(h.lat) || 0;
+      h.lng = parseFloat(h.lng) || 0;
+    }
+    
+    // 确保有ID
+    if (!h.id) {
+      h.id = Date.now() + Math.random();
+      console.warn('为药用植物生成新ID:', h.id);
+    }
+    
+    // 创建标记
+    try {
+      createMarkerForHerb(h);
+    } catch (error) {
+      console.error('创建标记失败:', error, '药用植物数据:', h);
+    }
+  }
+
+  // 更新统计
+  markerCountEl.textContent = markersById.size;
+  console.log('标记同步完成，共创建', markersById.size, '个标记');
+}
+
+
+
+/* ====== 添加 / 编辑 / 删除 功能 ====== */
+
+function openAddModal(prefill=null){
+
+  return new Promise(async (resolveModal) => {
+
+    // 创建模态结构：遮罩层和模态卡片分离为兄弟元素
+    const overlay = document.createElement('div');
+    overlay.className='modal-overlay fade-in';
+    overlay.style.position = 'fixed';
+    overlay.style.inset = '0';
+    overlay.style.background = 'rgba(0,0,0,0.5)';
+    overlay.style.display = 'flex';
+    overlay.style.alignItems = 'center';
+    overlay.style.justifyContent = 'center';
+    overlay.style.zIndex = '1000';
+    overlay.style.cursor = 'not-allowed';
+    
+    // 创建模态卡片
+    const modalCard = document.createElement('div');
+    modalCard.className = 'modal-card edit-modal-card scale-in';
+    modalCard.style.background = 'white';
+    modalCard.style.borderRadius = '20px';
+    modalCard.style.padding = '1.5rem';
+    modalCard.style.minWidth = '320px';
+    modalCard.style.maxWidth = '480px';
+    modalCard.style.maxHeight = '80vh';
+    modalCard.style.overflowY = 'auto';
+    modalCard.style.zIndex = '1001';
+    modalCard.style.boxShadow = '0 10px 25px rgba(0, 0, 0, 0.1), 0 4px 10px rgba(0, 0, 0, 0.05)';
+    modalCard.style.border = '1px solid rgba(0, 0, 0, 0.05)';
+    
+    // 构建模态卡片内容
+    modalCard.innerHTML = `
+      <div class="edit-modal-header">
+        <h5>${prefill? '编辑药用植物':'添加新药用植物'}</h5>
+        <button id="closeModalX" class="edit-modal-close"><i class="fas fa-times"></i></button>
+      </div>
+
+      <div class="edit-modal-body">
+        <div class="edit-form-group">
+          <label class="edit-form-label">药用植物名称</label>
+          <input id="m_name" class="edit-form-input" placeholder="例：薄荷">
+        </div>
+        
+        <div class="edit-form-group">
+          <label class="edit-form-label">功效描述</label>
+          <textarea id="m_desc" class="edit-form-textarea" rows="2"></textarea>
+        </div>
+
+        <div class="edit-form-group">
+          <label class="edit-form-label">药用植物图片</label>
+          <div class="edit-form-file-group">
+            <input type="file" id="m_img" accept="image/*" style="display:none">
+            <button id="m_select_img" class="edit-form-file-btn">选择图片</button>
+            <div id="m_img_name" class="edit-form-file-name">未选择图片</div>
+          </div>
+        </div>
+
+        <div class="edit-form-group">
+          <label class="edit-form-label">位置信息</label>
+          <div class="edit-form-location-group">
+            <button id="m_select_loc" class="edit-form-location-btn">在地图选位置</button>
+            <div id="m_loc_info" class="edit-form-location-info">尚未选择位置</div>
+          </div>
+        </div>
+
+        <div class="edit-form-group">
+          <label class="edit-form-label">标记颜色</label>
+          <div class="edit-form-color-group">
+            <input type="color" id="m_color" class="edit-form-color-input" value="#2C3E50">
+            <div class="edit-form-color-presets">
+              <button class="color-preset" data-color="#A8E6CF" style="background-color: #A8E6CF" title="薄荷绿"></button>
+              <button class="color-preset" data-color="#FFD3B6" style="background-color: #FFD3B6" title="桃色"></button>
+              <button class="color-preset" data-color="#FFAAA5" style="background-color: #FFAAA5" title="粉红"></button>
+              <button class="color-preset" data-color="#FF8B94" style="background-color: #FF8B94" title="珊瑚"></button>
+              <button class="color-preset" data-color="#B4E7CE" style="background-color: #B4E7CE" title="薄荷蓝"></button>
+              <button class="color-preset" data-color="#C7CEEA" style="background-color: #C7CEEA" title="薰衣草"></button>
+              <button class="color-preset" data-color="#FECA57" style="background-color: #FECA57" title="香草"></button>
+              <button class="color-preset" data-color="#FF9FF3" style="background-color: #FF9FF3" title="樱花"></button>
+              <button class="color-preset" data-color="#54A0FF" style="background-color: #54A0FF" title="天蓝"></button>
+              <button class="color-preset" data-color="#48DBFB" style="background-color: #48DBFB" title="冰蓝"></button>
+              <button class="color-preset" data-color="#2C3E50" style="background-color: #2C3E50" title="商务蓝"></button>
+              <button class="color-preset" data-color="#34495E" style="background-color: #34495E" title="深灰蓝"></button>
+              <button class="color-preset" data-color="#16A085" style="background-color: #16A085" title="深海绿"></button>
+              <button class="color-preset" data-color="#27AE60" style="background-color: #27AE60" title="翡翠绿"></button>
+              <button class="color-preset" data-color="#2980B9" style="background-color: #2980B9" title="专业蓝"></button>
+              <button class="color-preset" data-color="#8E44AD" style="background-color: #8E44AD" title="商务紫"></button>
+              <button class="color-preset" data-color="#2C3E50" style="background-color: #2C3E50" title="深蓝灰"></button>
+              <button class="color-preset" data-color="#E74C3C" style="background-color: #E74C3C" title="活力红"></button>
+              <button class="color-preset" data-color="#F39C12" style="background-color: #F39C12" title="商务橙"></button>
+              <button class="color-preset" data-color="#D35400" style="background-color: #D35400" title="深橙色"></button>
+              <button class="color-preset" data-color="#7F8C8D" style="background-color: #7F8C8D" title="中性灰"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="edit-modal-footer">
+        <button id="m_cancel" class="edit-btn edit-btn-cancel">取消</button>
+        <button id="m_save" class="edit-btn edit-btn-save">${prefill?'保存修改':'保存药用植物'}</button>
+      </div>
+    `;
+    
+    // 添加卡片到遮罩层
+    overlay.appendChild(modalCard);
+
+
+
+    modalRoot.innerHTML = '';
+
+    modalRoot.appendChild(overlay);
+
+    modalRoot.style.display = 'block';
+
+
+
+    // 元素
+
+    const closeX = overlay.querySelector('#closeModalX');
+
+    const cancelBtn = overlay.querySelector('#m_cancel');
+
+    const saveBtn = overlay.querySelector('#m_save');
+    
+    // 为按钮添加动画类
+    closeX.classList.add('btn-hover');
+    cancelBtn.classList.add('btn-hover');
+    saveBtn.classList.add('btn-hover', 'pulse');
+
+    const nameInput = overlay.querySelector('#m_name');
+
+    const descInput = overlay.querySelector('#m_desc');
+
+    const selectImgBtn = overlay.querySelector('#m_select_img');
+
+    const fileInput = overlay.querySelector('#m_img');
+
+    const imgNameEl = overlay.querySelector('#m_img_name');
+
+    const selectLocBtn = overlay.querySelector('#m_select_loc');
+    const locInfo = overlay.querySelector('#m_loc_info');
+    const colorInput = overlay.querySelector('#m_color');
+    const colorPresets = overlay.querySelectorAll('.color-preset');
+
+
+
+    let chosenImageData = prefill && prefill.image ? prefill.image : null;
+
+    let chosenLat = prefill? prefill.lat : null;
+
+    let chosenLng = prefill? prefill.lng : null;
+
+
+
+    // 预填
+    if(prefill){
+      nameInput.value = prefill.name || '';
+      descInput.value = prefill.description || '';
+      if(prefill.image){ imgNameEl.textContent = '已有图片'; }
+      if(prefill.lat && prefill.lng){
+        locInfo.textContent = `经度: ${prefill.lng.toFixed(6)}, 纬度: ${prefill.lat.toFixed(6)}`;
+      }
+      if(prefill.color){
+        colorInput.value = prefill.color;
+      }
+    }
+
+
+
+    // 为文件选择按钮添加动画类
+    selectImgBtn.classList.add('btn-hover');
+    selectImgBtn.addEventListener('click', ()=>fileInput.click());
+
+    fileInput.addEventListener('change', (ev)=>{
+
+      const f = ev.target.files && ev.target.files[0];
+
+      if(!f) return;
+
+      const reader = new FileReader();
+
+      reader.onload = e=>{
+        chosenImageData = e.target.result;
+        imgNameEl.textContent = f.name;
+      };
+
+      reader.readAsDataURL(f);
+
+    });
+
+
+
+    // 颜色预设按钮点击事件
+    colorPresets.forEach(preset => {
+      preset.classList.add('btn-hover');
+      preset.addEventListener('click', () => {
+        const color = preset.getAttribute('data-color');
+        colorInput.value = color;
+        // 添加点击动画效果
+        preset.classList.add('pulse');
+        setTimeout(() => {
+          preset.classList.remove('pulse');
+        }, 1000);
+      });
+    });
+
+    // 为位置选择按钮添加动画类
+    selectLocBtn.classList.add('btn-hover');
+    
+    // 在地图选位置：我们将返回一个 Promise，map 上的 click 事件会 resolve
+    selectLocBtn.addEventListener('click', ()=>{
+      // 指示用户点击地图（临时更改按钮样式）
+      selectLocBtn.textContent = '请在地图上点击选择位置...';
+      selectLocBtn.classList.add('btn-danger', 'pulse');
+      
+      // 临时移除遮罩层的点击阻止，并添加视觉提示
+      const originalOverlayStyle = overlay.style.cssText;
+      overlay.style.pointerEvents = 'none';
+      overlay.style.cursor = 'crosshair';
+      overlay.style.background = 'rgba(0,0,0,0.3)';
+      
+      // 移动模态卡片到地图右侧，避免遮挡地图
+      const modalCard = overlay.querySelector('.modal-card');
+      const originalCardStyle = modalCard.style.cssText;
+      modalCard.style.cssText = 'position: fixed; top: 50%; right: 20px; transform: translateY(-50%); width: 320px; max-width: 90%; z-index: 1001; background: white; border-radius: 8px; padding: 1rem;';
+      
+      // 注入 temporary handler 到 map
+      map._chooseLocationHandler = {
+        resolve: ({lat,lng}) => {
+          chosenLat = lat; chosenLng = lng;
+          locInfo.textContent = `经度: ${lng.toFixed(6)}, 纬度: ${lat.toFixed(6)}`;
+          selectLocBtn.textContent = '在地图选位置';
+          selectLocBtn.classList.remove('btn-danger');
+          
+          // 恢复遮罩层和模态卡片的原始样式
+          overlay.style.cssText = originalOverlayStyle;
+          modalCard.style.cssText = originalCardStyle;
+          
+          // 清除处理程序
+          if(map._chooseLocationHandler) {
+            delete map._chooseLocationHandler;
+          }
+        },
+        
+        timeout: setTimeout(()=>{ // 30s 后自动恢复
+          if(map._chooseLocationHandler){
+            // 恢复遮罩层和模态卡片的原始样式
+            overlay.style.cssText = originalOverlayStyle;
+            modalCard.style.cssText = originalCardStyle;
+            
+            delete map._chooseLocationHandler;
+            selectLocBtn.textContent = '在地图选位置';
+            selectLocBtn.classList.remove('btn-danger');
+            locInfo.textContent = '位置选择已超时，请重试';
+          }
+        }, 30000)
+      };
+    });
+
+
+
+    function closeModal(){
+
+      modalRoot.style.display='none';
+
+      modalRoot.innerHTML='';
+
+    }
+
+
+
+    closeX.addEventListener('click', ()=>{ 
+      closeModal(); 
+      resolveModal(null); 
+    });
+
+    cancelBtn.addEventListener('click', ()=>{ 
+      closeModal(); 
+      resolveModal(null); 
+    });
+
+
+
+    saveBtn.addEventListener('click', ()=>{
+      const name = nameInput.value.trim();
+      const description = descInput.value.trim();
+      const markerColor = colorInput.value;
+
+      if(!name || !description || !chosenLat || !chosenLng){
+        alert('请填写名称、功效，并在地图上选择位置。');
+        return;
+      }
+
+      // 确保坐标是数字类型
+      const lat = parseFloat(chosenLat);
+      const lng = parseFloat(chosenLng);
+      
+      if (isNaN(lat) || isNaN(lng)) {
+        alert('坐标数据无效，请重新选择位置。');
+        return;
+      }
+
+      const result = {
+        id: prefill ? prefill.id : (Date.now()), // 简易 id 生成
+        name, 
+        description, 
+        lat, 
+        lng, 
+        image: chosenImageData || null, 
+        custom: true, 
+        createdAt: new Date().toISOString(), 
+        color: markerColor
+      };
+
+      console.log('保存药用植物数据:', result);
+      closeModal();
+      resolveModal(result);
+    });
+
+  });
+
+}
+
+
+
+async function openEditModal(h){
+  console.log('编辑药用植物数据:', h);
+  const updated = await openAddModal(h);
+  if(!updated) return;
+
+  // 验证更新后的数据
+  if (!updated || typeof updated !== 'object') {
+    console.error('无效的更新数据:', updated);
+    return;
+  }
+
+  // 确保坐标是数字类型
+  if (typeof updated.lat !== 'number') updated.lat = parseFloat(updated.lat) || 0;
+  if (typeof updated.lng !== 'number') updated.lng = parseFloat(updated.lng) || 0;
+
+  // 更新录入数组（替换）
+  recordedHerbs = recordedHerbs.map(item => item.id === h.id ? {...item, ...updated} : item);
+  
+  console.log('更新后的药用植物数据:', recordedHerbs.find(item => item.id === h.id));
+  
+  saveToStorage(recordedHerbs);
+  renderHerbList(searchInput.value);
+  syncMarkers();
+}
+
+
+
+/* 添加药用植物 */
+async function handleAddHerb(){
+  const data = await openAddModal(null);
+  if(!data) return;
+
+  // 验证数据
+  if (!data || typeof data !== 'object') {
+    console.error('无效的药用植物数据:', data);
+    return;
+  }
+
+  // 确保坐标是数字类型
+  if (typeof data.lat !== 'number') data.lat = parseFloat(data.lat) || 0;
+  if (typeof data.lng !== 'number') data.lng = parseFloat(data.lng) || 0;
+
+  console.log('添加新药用植物:', data);
+
+  // 存入 recordedHerbs
+  recordedHerbs.push(data);
+  saveToStorage(recordedHerbs);
+  renderHerbList(searchInput.value);
+
+  // 添加标记
+  createMarkerForHerb(data);
+  markerCountEl.textContent = markersById.size;
+}
+
+
+
+/* 删除药用植物（带确认） */
+
+function deleteHerb(id){
+
+  if(!confirm('确认删除该药用植物？此操作不可撤销。')) return;
+
+  // 删除记录
+
+  recordedHerbs = recordedHerbs.filter(h=>h.id !== id);
+
+  saveToStorage(recordedHerbs);
+
+  // 移除标记
+
+  const m = markersById.get(id);
+
+  if(m && m.remove) m.remove();
+
+  markersById.delete(id);
+
+  // 更新 UI
+
+  renderHerbList(searchInput.value);
+
+  markerCountEl.textContent = markersById.size;
+
+  map.clearInfoWindow();
+
+}
+
+
+
+/* 导出 Excel（仅导出已收录） */
+function exportExcel(){
+  if(!recordedHerbs.length){ alert('当前没有可导出的药用植物记录。'); return; }
+
+  // 创建Excel格式的HTML表格
+  let excelContent = `
+    <html xmlns:o="urn:schemas-microsoft-com:office:office" 
+          xmlns:x="urn:schemas-microsoft-com:office:excel" 
+          xmlns="http://www.w3.org/TR/REC-html40">
+    <head>
+      <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+      <!--[if gte mso 9]>
+      <xml>
+        <x:ExcelWorkbook>
+          <x:ExcelWorksheets>
+            <x:ExcelWorksheet>
+              <x:Name>布吉中学校园药用植物名录</x:Name>
+              <x:WorksheetOptions>
+                <x:DisplayGridlines/>
+              </x:WorksheetOptions>
+            </x:ExcelWorksheet>
+          </x:ExcelWorksheets>
+        </x:ExcelWorkbook>
+      </xml>
+      <![endif]-->
+      <style>
+        table {
+          border-collapse: collapse;
+          width: 100%;
+        }
+        th, td {
+          border: 1px solid #ddd;
+          padding: 8px;
+          text-align: left;
+        }
+        th {
+          background-color: #f2f2f2;
+          font-weight: bold;
+        }
+        tr:nth-child(even) {
+          background-color: #f9f9f9;
+        }
+      </style>
+    </head>
+    <body>
+      <table>
+        <thead>
+          <tr>
+            <th>序号</th>
+            <th>药用植物名称</th>
+            <th>功效描述</th>
+          </tr>
+        </thead>
+        <tbody>
+  `;
+
+  // 添加数据行
+  recordedHerbs.forEach((herb, index) => {
+    excelContent += `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${herb.name || ''}</td>
+        <td>${herb.description || ''}</td>
+      </tr>
+    `;
+  });
+
+  excelContent += `
+        </tbody>
+      </table>
+    </body>
+    </html>
+  `;
+
+  // 创建Blob对象并下载
+  const blob = new Blob([excelContent], {type: 'application/vnd.ms-excel'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '布吉中学校园药用植物名录.xls';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+
+
+/* 导出完整JSON数据（用于跨设备共享） */
+function exportJSON(){
+  if(!recordedHerbs.length){ alert('当前没有可导出的药用植物记录。'); return; }
+  
+  try {
+    // 创建包含完整数据的JSON字符串
+    const jsonData = JSON.stringify(recordedHerbs, null, 2);
+    
+    // 创建Blob对象并下载
+    const blob = new Blob([jsonData], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `布吉中学校园药用植物数据_${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    console.log('成功导出完整JSON数据');
+  } catch(e) {
+    console.error('导出JSON数据失败:', e);
+    alert('导出数据失败，请重试');
+  }
+}
+
+
+
+/* 导入JSON数据（用于跨设备共享） */
+function importJSON(){
+  // 创建隐藏的文件输入元素
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = '.json';
+  fileInput.style.display = 'none';
+  
+  // 监听文件选择事件
+  fileInput.addEventListener('change', (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        // 解析JSON数据
+        const importedData = JSON.parse(e.target.result);
+        
+        if (!Array.isArray(importedData) || importedData.length === 0) {
+          alert('导入的文件格式不正确或没有数据');
+          return;
+        }
+        
+        // 询问是否覆盖现有数据
+        const shouldOverwrite = confirm(`找到${importedData.length}条药用植物数据。\n\n是否覆盖现有数据？\n\n取消将添加新数据（避免重复）`);
+        
+        // 验证并修复导入的数据
+        const validatedData = importedData.map(item => {
+          if (!item || typeof item !== 'object') return null;
+          
+          // 确保坐标是数字类型
+          if (typeof item.lat !== 'number') item.lat = parseFloat(item.lat) || 0;
+          if (typeof item.lng !== 'number') item.lng = parseFloat(item.lng) || 0;
+          
+          // 确保有必要的字段
+          if (!item.id) item.id = Date.now() + Math.random();
+          if (!item.name) item.name = '未命名药用植物';
+          if (!item.description) item.description = '';
+          
+          return item;
+        }).filter(item => item !== null); // 过滤掉无效数据
+        
+        if (validatedData.length === 0) {
+          alert('未找到有效的药用植物数据');
+          return;
+        }
+        
+        // 根据用户选择决定是覆盖还是添加
+        if (shouldOverwrite) {
+          recordedHerbs = validatedData;
+        } else {
+          // 添加新数据（避免ID重复）
+          const existingIds = new Set(recordedHerbs.map(h => h.id));
+          const newItems = validatedData.filter(item => !existingIds.has(item.id));
+          
+          if (newItems.length === 0) {
+            alert('没有找到新的药用植物数据');
+            return;
+          }
+          
+          recordedHerbs = [...recordedHerbs, ...newItems];
+        }
+        
+        // 保存数据并刷新UI
+        saveToStorage(recordedHerbs);
+        renderHerbList(searchInput.value);
+        syncMarkers();
+        
+        alert(`成功导入${validatedData.length}条药用植物数据`);
+        console.log('成功导入药用植物数据:', validatedData.length, '条');
+        
+      } catch(e) {
+        console.error('导入数据失败:', e);
+        alert('导入数据失败，请检查文件格式是否正确');
+      }
+    };
+    
+    reader.readAsText(file);
+    
+    // 移除临时文件输入
+    setTimeout(() => {
+      document.body.removeChild(fileInput);
+    }, 0);
+  });
+  
+  // 添加到页面并触发点击
+  document.body.appendChild(fileInput);
+  fileInput.click();
+}
+
+/* 清空本地自定义（谨慎） */
+
+function clearLocal(){
+
+  if(!confirm('确定清空所有已收录（自定义）药用植物？此操作会清除本地保存的数据。')) return;
+
+  recordedHerbs = [];
+
+  saveToStorage(recordedHerbs);
+
+  renderHerbList('');
+
+  syncMarkers();
+
+}
+
+
+
+/* ====== 初始化流程 ====== */
+
+async function bootstrap(){
+  // 检查并创建数据存储元素
+  let storageElement = document.getElementById(DATA_STORAGE_ELEMENT_ID);
+  if (!storageElement) {
+    storageElement = createStorageElement();
+  }
+  
+  // 先从HTML中读取存储的数据
+  console.log('开始加载HTML存储的数据...');
+  const stored = loadFromStorage();
+  
+  if(stored && Array.isArray(stored) && stored.length){
+    console.log('从HTML存储加载到', stored.length, '条药用植物数据');
+    recordedHerbs = stored;
+    
+    // 验证并修复数据
+    recordedHerbs = recordedHerbs.map(item => {
+      if (!item || typeof item !== 'object') return null;
+      
+      // 确保坐标是数字类型
+      if (typeof item.lat !== 'number') item.lat = parseFloat(item.lat) || 0;
+      if (typeof item.lng !== 'number') item.lng = parseFloat(item.lng) || 0;
+      
+      // 确保有必要的字段
+      if (!item.id) item.id = Date.now() + Math.random();
+      if (!item.name) item.name = '未命名药用植物';
+      if (!item.description) item.description = '';
+      
+      return item;
+    }).filter(item => item !== null); // 过滤掉无效数据
+    
+    console.log('数据验证完成，有效数据:', recordedHerbs.length, '条');
+  } else {
+    console.log('没有本地存储数据，系统初始无数据');
+    // 初始化无数据，保留用户上传的数据
+    recordedHerbs = [];
+  }
+  
+  // 监听地图初始化完成事件
+  window.addEventListener('mapInitialized', function() {
+    console.log('收到地图初始化完成事件，开始加载药用植物数据...');
+    
+    // 延迟执行以确保地图完全准备好
+    setTimeout(() => {
+      console.log('开始渲染药用植物列表和同步标记...');
+      renderHerbList('');
+      syncMarkers();
+      
+      // 添加页面加载完成后的动画效果
+      document.body.classList.add('loaded');
+      
+      // 为药用植物卡片添加动画延迟效果
+      setTimeout(() => {
+        const herbCards = document.querySelectorAll('.herb-card');
+        herbCards.forEach((card, index) => {
+          setTimeout(() => {
+            card.classList.add('scale-in');
+          }, index * 100);
+        });
+      }, 300);
+      
+      console.log('应用初始化完成');
+    }, 500);
+  });
+  
+  // 直接初始化地图
+  initMap();
+
+
+
+  // 事件绑定
+
+  toggleSidebarBtn.addEventListener('click', ()=> {
+
+    if(window.innerWidth <= 768){
+
+      sidebar.classList.toggle('show');
+
+    } else {
+
+      sidebar.classList.toggle('collapsed');
+
+    }
+
+  });
+
+
+
+  searchInput.addEventListener('input', ()=>renderHerbList(searchInput.value));
+
+
+
+  addHerbBtn.addEventListener('click', async ()=>{ await handleAddHerb(); });
+
+
+
+  exportBtn.addEventListener('click', exportExcel);
+  exportJSONBtn.addEventListener('click', exportJSON);
+  importJSONBtn.addEventListener('click', importJSON);
+
+  clearLocalBtn.addEventListener('click', clearLocal);
+
+}
+
+
+
+
+
+/* ====== 移动端适配增强 ====== */
+function initMobileAdaptation() {
+  // 检查窗口大小，处理移动端特定逻辑
+  function handleResize() {
+    const isMobile = window.innerWidth <= 768;
+    const sidebar = document.getElementById('sidebar');
+    const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+    
+    if (isMobile) {
+      // 移动端：确保侧边栏始终显示（上下布局）
+      sidebar.classList.remove('collapsed');
+      sidebar.classList.remove('show');
+      toggleSidebarBtn.style.display = 'none'; // 隐藏侧边栏切换按钮
+      
+      // 调整地图大小
+      setTimeout(() => {
+        if (map && map.setSize) {
+          map.setSize();
+          console.log('移动端窗口大小变化，地图大小已调整');
+        }
+      }, 100);
+    } else {
+      // PC端：恢复原有功能
+      toggleSidebarBtn.style.display = 'block';
+      
+      // 调整地图大小
+      setTimeout(() => {
+        if (map && map.setSize) {
+          map.setSize();
+          console.log('PC端窗口大小变化，地图大小已调整');
+        }
+      }, 100);
+    }
+    
+    // 重新渲染药用植物列表以适应新的布局
+    if (typeof renderHerbList === 'function') {
+      renderHerbList(searchInput.value);
+    }
+  }
+  
+  // 初始执行一次
+  handleResize();
+  
+  // 监听窗口大小变化，使用防抖以避免频繁重绘
+  let resizeTimeout;
+  window.addEventListener('resize', function() {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(handleResize, 200);
+  });
+  
+  // 添加触摸优化
+  if (window.innerWidth <= 768) {
+    // 优化触摸交互
+    document.querySelectorAll('.herb-card, button').forEach(el => {
+      el.style.touchAction = 'manipulation';
+      el.style.webkitTapHighlightColor = 'transparent';
+    });
+  }
+}
+
+/* ====== 页面就绪 ====== */
+
+document.addEventListener('DOMContentLoaded', function() {
+  bootstrap();
+  initMobileAdaptation();
+});
+
+</script>
+
+
+
+</body>
+
+</html>
